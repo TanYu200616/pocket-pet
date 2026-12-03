@@ -1,1 +1,10 @@
-{"name":"Pocket Pet 3D · 口袋萌宠","short_name":"Pocket Pet","start_url":"./","scope":"./","display":"standalone","background_color":"#ffe4d7","theme_color":"#f7d9d0","orientation":"portrait","icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"}]}
+{
+  "name": "Pocket Pet · Ragdoll Edition",
+  "short_name": "Pocket Pet",
+  "start_url": "./?home=1",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8ded8",
+  "theme_color": "#f8ded8",
+  "icons": []
+}

@@ -40,6 +40,14 @@ h1{font-size:25px;margin:5px 0 3px;letter-spacing:1px}
 .toast{position:fixed;z-index:30;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;transition:.25s;background:#694f55;color:white;padding:12px 18px;border-radius:25px;font-size:13px;font-weight:800;pointer-events:none;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
 .modal{position:fixed;inset:0;background:#39252d66;display:none;align-items:flex-end;justify-content:center;z-index:20;padding:12px}.modal.open{display:flex}.sheet{width:min(100%,600px);background:#fff8f5;border-radius:28px 28px 20px 20px;padding:20px;max-height:75vh;overflow:auto}.sheet h2{margin:0 0 14px;font-size:19px}.sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.choice{background:#fff;border-radius:17px;padding:15px 5px;text-align:center;font-size:12px}.choice span{display:block;font-size:26px;margin-bottom:5px}.close{float:right;background:#f8e5e3;border-radius:20px;padding:8px 13px}
 .note{font-size:10px;color:#b18b8c;text-align:center;margin:12px 0 3px}
+.pet-toggle{margin-top:8px;background:#fff8;border:1px solid #fff;border-radius:18px;padding:8px 11px;font-size:11px;font-weight:800;box-shadow:0 4px 14px #c999a022}
+#floatingPet{position:fixed;z-index:18;left:auto;right:12px;bottom:calc(112px + env(safe-area-inset-bottom));width:112px;height:145px;display:none;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;filter:drop-shadow(0 8px 9px #70545a33)}
+#floatingPet.visible{display:block;animation:petBob 2.3s ease-in-out infinite}
+#floatingPet img{width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+#floatingPet .pet-bubble{position:absolute;top:-25px;left:50%;transform:translateX(-50%);background:#fffefaee;border-radius:18px;padding:5px 9px;white-space:nowrap;font-size:10px;font-weight:800;color:#765b63;box-shadow:0 3px 10px #9e798033;pointer-events:none}
+@keyframes petBob{0%,100%{margin-top:0;filter:drop-shadow(0 8px 9px #70545a33)}50%{margin-top:-7px;filter:drop-shadow(0 12px 9px #70545a22)}}
+#floatingPet.dragging{animation:none;cursor:grabbing}
+@media(prefers-reduced-motion:reduce){#floatingPet.visible{animation:none}}
 @media(min-width:650px){.actions{grid-template-columns:repeat(6,1fr)}.action{min-height:105px}.scene{height:620px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
@@ -48,7 +56,7 @@ h1{font-size:25px;margin:5px 0 3px;letter-spacing:1px}
 <div class="app">
 <header>
  <div><div class="brand">POCKET PET · RAGDOLL EDITION</div><h1 id="petName">团子 ✎</h1><div class="level">等级 <b id="level">1</b><span class="xp"><i id="xpbar"></i></span><span id="xptext">0/20 XP</span></div></div>
- <div class="coins">🪙 <span id="coins">30</span></div>
+ <div style="display:flex;flex-direction:column;align-items:flex-end"><div class="coins">🪙 <span id="coins">30</span></div><button class="pet-toggle" id="petToggle">🐾 开启屏幕桌宠</button></div>
 </header>
 <section class="scene">
  <canvas id="stage"></canvas>
@@ -84,6 +92,7 @@ h1{font-size:25px;margin:5px 0 3px;letter-spacing:1px}
 <div class="note">Pocket Pet · Ragdoll Edition · 游戏进度保存在本机浏览器</div>
 </div>
 <div class="toast" id="toast"></div>
+<div id="floatingPet" aria-label="可拖动的布偶猫桌宠"><div class="pet-bubble">拖着我到处走～</div><img src="./assets/ragdoll-cat.png" alt="布偶猫" draggable="false"></div>
 <div class="modal" id="modal"><div class="sheet"><button class="close" id="close">关闭 ✕</button><h2 id="modalTitle">选择</h2><div class="sheet-grid" id="modalGrid"></div></div></div>
 <script type="module">
 import * as THREE from 'three';
@@ -95,6 +104,15 @@ if(stats.lastDay!==new Date().toDateString()){stats.tasks={feed:false,play:false
 function save(){localStorage.setItem('pp3d-save',JSON.stringify(stats));renderUI()}
 function renderUI(){['hunger','happy','energy'].forEach(k=>{$(k+'N').textContent=stats[k];$(k+'B').style.width=stats[k]+'%'});$('bond').textContent=stats.bond;$('coins').textContent=stats.coins;$('level').textContent=stats.level;$('xptext').textContent=stats.xp+'/'+(stats.level*20)+' XP';$('xpbar').style.width=(stats.xp/(stats.level*20)*100)+'%';['feed','play','pet'].forEach((k,i)=>$('t'+(i+1)).textContent=stats.tasks[k]?'✓':'○');$('taskCount').textContent=Object.values(stats.tasks).filter(Boolean).length+'/3 已完成';$('mood').textContent=stats.happy>75?'✨ 心情超好':stats.happy>40?'✨ 心情不错':'☁️ 有点想你'}
 renderUI();
+// 可在 Pocket Pet 页面内拖动的迷你桌宠；iOS 不允许网页覆盖其他 App。
+const floatingPet=$('floatingPet'), petToggle=$('petToggle');
+let petEnabled=false, petDragging=false, petMoved=false, petStartX=0, petStartY=0, petOffsetX=0, petOffsetY=0, petLastMove=0, petDir=1;
+function showFloatingPet(on){petEnabled=on;floatingPet.classList.toggle('visible',on);petToggle.textContent=on?'🐾 收起屏幕桌宠':'🐾 开启屏幕桌宠';if(on){floatingPet.style.left='auto';floatingPet.style.right='12px';floatingPet.style.top='auto';floatingPet.style.bottom='calc(112px + env(safe-area-inset-bottom))';}}
+petToggle.addEventListener('click',()=>showFloatingPet(!petEnabled));
+floatingPet.addEventListener('pointerdown',e=>{petDragging=true;petMoved=false;petLastMove=Date.now();petStartX=e.clientX;petStartY=e.clientY;const r=floatingPet.getBoundingClientRect();petOffsetX=e.clientX-r.left;petOffsetY=e.clientY-r.top;floatingPet.classList.add('dragging');floatingPet.setPointerCapture(e.pointerId);e.preventDefault()});
+floatingPet.addEventListener('pointermove',e=>{if(!petDragging)return;const dx=e.clientX-petStartX,dy=e.clientY-petStartY;if(Math.hypot(dx,dy)>5)petMoved=true;const x=Math.max(0,Math.min(innerWidth-floatingPet.offsetWidth,e.clientX-petOffsetX));const y=Math.max(8,Math.min(innerHeight-floatingPet.offsetHeight-8,e.clientY-petOffsetY));floatingPet.style.left=x+'px';floatingPet.style.top=y+'px';floatingPet.style.right='auto';floatingPet.style.bottom='auto';petLastMove=Date.now()});
+function finishPetDrag(){if(!petDragging)return;petDragging=false;floatingPet.classList.remove('dragging');if(!petMoved){stats.happy=Math.min(100,stats.happy+2);stats.bond+=1;speak('喵～你找到我啦！呼噜呼噜！');toast('小猫开心地蹭蹭你');save()} }
+floatingPet.addEventListener('pointerup',finishPetDrag);floatingPet.addEventListener('pointercancel',finishPetDrag);
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1900)}
 function speak(s){$('speech').textContent=s}
 const canvas=$('stage');

@@ -3,25 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#f8dcd8">
-<title>Pocket Pet · 3D World</title>
+<meta name="theme-color" content="#f8ded8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Pocket Pet · Ragdoll Edition</title>
+<link rel="manifest" href="./manifest.webmanifest">
 <style>
-:root{--ink:#72545a;--muted:#a9878d;--pink:#f5b7c2;--peach:#f6c58f;--paper:rgba(255,255,255,.82)}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC",sans-serif;color:var(--ink);background:linear-gradient(145deg,#ffe9dd,#f8d8df 55%,#e9d9f3);overscroll-behavior:none}
+:root{--ink:#654d55;--muted:#a9878d;--pink:#efb2bf;--peach:#f4c58f;--paper:rgba(255,255,255,.86)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC",sans-serif;color:var(--ink);background:linear-gradient(145deg,#fff0e6,#f8dce1 55%,#e9def1);overscroll-behavior:none}
 body{padding:env(safe-area-inset-top) 14px calc(20px + env(safe-area-inset-bottom))}
 button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .app{max-width:760px;margin:0 auto;padding-top:12px}
 header{display:flex;align-items:center;justify-content:space-between;padding:8px 5px 14px}
-.brand{font-size:11px;font-weight:900;letter-spacing:3px;color:#b47e89}
+.brand{font-size:11px;font-weight:900;letter-spacing:3px;color:#ae7c88}
 h1{font-size:25px;margin:5px 0 3px;letter-spacing:1px}
 .level{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
-.xp{width:100px;height:7px;border-radius:9px;background:#fff;overflow:hidden}.xp i{display:block;height:100%;width:35%;background:linear-gradient(90deg,#f3c37f,#e77e9f);border-radius:9px}
-.coins{background:var(--paper);border-radius:30px;padding:12px 16px;font-weight:800;box-shadow:0 5px 20px #d9a9ae33}
-.scene{position:relative;height:min(66vh,590px);min-height:420px;border-radius:34px;overflow:hidden;border:1px solid #ffffffb8;background:radial-gradient(ellipse at 50% 38%,#fff9e9 0,#ffe9d9 35%,#f6cbd0 78%);box-shadow:inset 0 0 50px #fff8}
+.xp{width:100px;height:7px;border-radius:9px;background:#fff;overflow:hidden}.xp i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f3c37f,#e77e9f);border-radius:9px}
+.coins{background:var(--paper);border-radius:30px;padding:12px 16px;font-weight:800;box-shadow:0 5px 20px #d9a9ae33;white-space:nowrap}
+.scene{position:relative;height:min(68vh,650px);min-height:470px;border-radius:34px;overflow:hidden;border:1px solid #ffffffc9;background:radial-gradient(ellipse at 50% 40%,#fffdf2 0,#ffede2 38%,#f4d2d2 80%);box-shadow:inset 0 0 50px #fff8}
 #stage{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.scene-top{position:absolute;top:15px;left:15px;right:15px;display:flex;justify-content:space-between;pointer-events:none}
-.pill{background:#ffffffd9;border-radius:22px;padding:9px 13px;font-size:12px;font-weight:800;box-shadow:0 4px 16px #d6a3a533}
-.scene-bottom{position:absolute;bottom:15px;left:0;right:0;text-align:center;pointer-events:none}
+.scene-top{position:absolute;top:15px;left:15px;right:15px;display:flex;justify-content:space-between;pointer-events:none;z-index:2}
+.pill{background:#ffffffdf;border-radius:22px;padding:9px 13px;font-size:12px;font-weight:800;box-shadow:0 4px 16px #d6a3a533}
+.scene-bottom{position:absolute;bottom:15px;left:0;right:0;text-align:center;pointer-events:none;z-index:2}
 .speech{display:inline-block;background:#ffffffed;padding:11px 20px;border-radius:30px;font-weight:800;font-size:14px;box-shadow:0 6px 20px #b88d8d22}
 .hint{font-size:11px;color:#b18b8c;margin-top:8px}
 .panel{background:var(--paper);border-radius:26px;padding:15px;margin-top:14px;box-shadow:0 7px 25px #c999a022}
@@ -29,28 +33,27 @@ h1{font-size:25px;margin:5px 0 3px;letter-spacing:1px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .stat{font-size:12px;font-weight:800}.statline{display:flex;justify-content:space-between;margin-bottom:7px}.bar{height:8px;border-radius:8px;background:#eee5e3;overflow:hidden}.bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#f3c27d,#e77f9f)}
 .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
-.action{background:#ffffffeb;border-radius:22px;min-height:92px;padding:12px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;box-shadow:0 5px 15px #c999a022;transition:transform .12s}
+.action{background:#ffffffed;border-radius:22px;min-height:92px;padding:12px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;box-shadow:0 5px 15px #c999a022;transition:transform .12s}
 .action:active{transform:scale(.96)}.emoji{font-size:26px}.action b{font-size:14px}.action small{font-size:11px;color:#b79a9d}
 .extras{display:flex;gap:8px;overflow:auto;padding:2px 0 3px}.chip{white-space:nowrap;border-radius:20px;background:#fff;padding:10px 14px;font-size:12px;font-weight:800}
 .tasks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.task{background:#fff6ed;border-radius:15px;padding:10px 5px;text-align:center;font-size:11px;color:#a47b7c}.task strong{display:block;font-size:18px;color:#d38b78;margin-top:4px}
-.toast{position:fixed;z-index:10;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;transition:.25s;background:#694f55;color:white;padding:12px 18px;border-radius:25px;font-size:13px;font-weight:800;pointer-events:none;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast{position:fixed;z-index:30;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;transition:.25s;background:#694f55;color:white;padding:12px 18px;border-radius:25px;font-size:13px;font-weight:800;pointer-events:none;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
 .modal{position:fixed;inset:0;background:#39252d66;display:none;align-items:flex-end;justify-content:center;z-index:20;padding:12px}.modal.open{display:flex}.sheet{width:min(100%,600px);background:#fff8f5;border-radius:28px 28px 20px 20px;padding:20px;max-height:75vh;overflow:auto}.sheet h2{margin:0 0 14px;font-size:19px}.sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.choice{background:#fff;border-radius:17px;padding:15px 5px;text-align:center;font-size:12px}.choice span{display:block;font-size:26px;margin-bottom:5px}.close{float:right;background:#f8e5e3;border-radius:20px;padding:8px 13px}
-@media(min-width:650px){.actions{grid-template-columns:repeat(6,1fr)}.action{min-height:105px}.scene{height:560px}}
+.note{font-size:10px;color:#b18b8c;text-align:center;margin:12px 0 3px}
+@media(min-width:650px){.actions{grid-template-columns:repeat(6,1fr)}.action{min-height:105px}.scene{height:620px}}
 </style>
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
-</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
 <div class="app">
 <header>
- <div><div class="brand">POCKET PET · REAL 3D WORLD</div><h1 id="petName">团子 ✎</h1><div class="level">等级 <b id="level">1</b><span class="xp"><i id="xpbar"></i></span><span id="xptext">0/20 XP</span></div></div>
+ <div><div class="brand">POCKET PET · RAGDOLL EDITION</div><h1 id="petName">团子 ✎</h1><div class="level">等级 <b id="level">1</b><span class="xp"><i id="xpbar"></i></span><span id="xptext">0/20 XP</span></div></div>
  <div class="coins">🪙 <span id="coins">30</span></div>
 </header>
 <section class="scene">
  <canvas id="stage"></canvas>
  <div class="scene-top"><span class="pill" id="mood">✨ 心情不错</span><button class="pill" id="viewBtn" style="pointer-events:auto">⟳ 视角</button></div>
- <div class="scene-bottom"><div class="speech" id="speech">喵～快来陪我玩吧！</div><div class="hint">👆 拖动旋转 · 双指缩放 · 点击猫咪互动</div></div>
+ <div class="scene-bottom"><div class="speech" id="speech">喵～我是你的布偶猫！</div><div class="hint">👆 拖动微调视角 · 双指缩放 · 点击猫咪互动</div></div>
 </section>
 <section class="panel">
  <div class="panel-title"><span>🐾 今日状态</span><small>亲密度 <b id="bond">12</b></small></div>
@@ -78,78 +81,71 @@ h1{font-size:25px;margin:5px 0 3px;letter-spacing:1px}
  <div class="panel-title"><span>🎁 每日成长任务</span><small id="taskCount">0/3 已完成</small></div>
  <div class="tasks"><div class="task">喂猫一次<strong id="t1">○</strong></div><div class="task">陪玩一次<strong id="t2">○</strong></div><div class="task">摸摸一次<strong id="t3">○</strong></div></div>
 </section>
+<div class="note">Pocket Pet · Ragdoll Edition · 游戏进度保存在本机浏览器</div>
 </div>
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal"><div class="sheet"><button class="close" id="close">关闭 ✕</button><h2 id="modalTitle">选择</h2><div class="sheet-grid" id="modalGrid"></div></div></div>
 <script type="module">
 import * as THREE from 'three';
 const $=id=>document.getElementById(id);
-let stats={hunger:72,happy:86,energy:64,bond:12,coins:30,xp:0,level:1,tasks:{feed:false,play:false,pet:false},outfit:0,room:0};
-try{Object.assign(stats,JSON.parse(localStorage.getItem('pp3d-save')||'{}'));}catch(e){}
+const defaults={hunger:72,happy:86,energy:64,bond:12,coins:30,xp:0,level:1,tasks:{feed:false,play:false,pet:false},outfit:0,room:0,lastDay:new Date().toDateString()};
+let stats={...defaults};
+try{const old=JSON.parse(localStorage.getItem('pp3d-save')||'{}');stats={...defaults,...old,tasks:{...defaults.tasks,...(old.tasks||{})}};}catch(e){}
+if(stats.lastDay!==new Date().toDateString()){stats.tasks={feed:false,play:false,pet:false};stats.lastDay=new Date().toDateString();}
 function save(){localStorage.setItem('pp3d-save',JSON.stringify(stats));renderUI()}
-function renderUI(){['hunger','happy','energy'].forEach(k=>{$(k+'N').textContent=stats[k];$(k+'B').style.width=stats[k]+'%'});$('bond').textContent=stats.bond;$('coins').textContent=stats.coins;$('level').textContent=stats.level;$('xptext').textContent=stats.xp+'/'+(stats.level*20)+' XP';$('xpbar').style.width=(stats.xp/(stats.level*20)*100)+'%';['feed','play','pet'].forEach((k,i)=>$('t'+(i+1)).textContent=stats.tasks[k]?'✓':'○');$('taskCount').textContent=Object.values(stats.tasks).filter(Boolean).length+'/3 已完成'}
+function renderUI(){['hunger','happy','energy'].forEach(k=>{$(k+'N').textContent=stats[k];$(k+'B').style.width=stats[k]+'%'});$('bond').textContent=stats.bond;$('coins').textContent=stats.coins;$('level').textContent=stats.level;$('xptext').textContent=stats.xp+'/'+(stats.level*20)+' XP';$('xpbar').style.width=(stats.xp/(stats.level*20)*100)+'%';['feed','play','pet'].forEach((k,i)=>$('t'+(i+1)).textContent=stats.tasks[k]?'✓':'○');$('taskCount').textContent=Object.values(stats.tasks).filter(Boolean).length+'/3 已完成';$('mood').textContent=stats.happy>75?'✨ 心情超好':stats.happy>40?'✨ 心情不错':'☁️ 有点想你'}
 renderUI();
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1900)}
 function speak(s){$('speech').textContent=s}
-const scene=new THREE.Scene();scene.background=new THREE.Color('#ffe8dc');scene.fog=new THREE.Fog('#ffe8dc',9,18);
-const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,2.25,7.8);camera.lookAt(0,1.25,0);
-const renderer=new THREE.WebGLRenderer({canvas:$('stage'),antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
-scene.add(new THREE.HemisphereLight(0xfff3df,0xb78a83,2.0));
-const key=new THREE.DirectionalLight(0xffe5c4,3.2);key.position.set(-3,7,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);
-const fill=new THREE.PointLight(0xffb6c8,1.1,12);fill.position.set(3,3,2);scene.add(fill);
-const floor=new THREE.Mesh(new THREE.CircleGeometry(5,64),new THREE.MeshStandardMaterial({color:'#ead8c9',roughness:.95}));floor.rotation.x=-Math.PI/2;floor.position.y=-.03;floor.receiveShadow=true;scene.add(floor);
-const platform=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.35,.16,64),new THREE.MeshStandardMaterial({color:'#f4e8dc',roughness:.85}));platform.position.y=.02;platform.receiveShadow=true;scene.add(platform);
-const cat=new THREE.Group();scene.add(cat);
-const cream=new THREE.MeshStandardMaterial({color:'#e9c99a',roughness:.82});
-const lightCream=new THREE.MeshStandardMaterial({color:'#fff0d9',roughness:.8});
-const pink=new THREE.MeshStandardMaterial({color:'#d98d91',roughness:.7});
-const brown=new THREE.MeshStandardMaterial({color:'#70432f',roughness:.4});
-const black=new THREE.MeshStandardMaterial({color:'#49332e',roughness:.3});
-const white=new THREE.MeshStandardMaterial({color:'#fffaf0',roughness:.35});
-const gold=new THREE.MeshStandardMaterial({color:'#d6a73f',metalness:.55,roughness:.28});
-function ball(parent,mat,pos,scale,seg=32){let m=new THREE.Mesh(new THREE.SphereGeometry(1,seg,seg),mat);m.position.set(...pos);m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-const body=ball(cat,cream,[0,.95,0],[.76,.9,.55]);
-ball(cat,lightCream,[0,.78,.49],[.48,.54,.13]);
-const head=new THREE.Group();head.position.set(0,2.05,.05);cat.add(head);
-ball(head,cream,[0,0,0],[.86,.76,.68]);
-const earL=ball(head,cream,[-.59,.62,-.02],[.28,.48,.17]);earL.rotation.z=-.42;
-const earR=ball(head,cream,[.59,.62,-.02],[.28,.48,.17]);earR.rotation.z=.42;
-const innerL=ball(head,pink,[-.59,.64,.125],[.16,.30,.035]);innerL.rotation.z=-.42;
-const innerR=ball(head,pink,[.59,.64,.125],[.16,.30,.035]);innerR.rotation.z=.42;
-ball(head,lightCream,[-.28,-.23,.55],[.36,.25,.19]);ball(head,lightCream,[.28,-.23,.55],[.36,.25,.19]);
-ball(head,pink,[0,-.17,.735],[.09,.065,.055]);
-const eyeL=ball(head,brown,[-.31,.08,.625],[.105,.15,.07]);const eyeR=ball(head,brown,[.31,.08,.625],[.105,.15,.07]);
-ball(head,white,[-.34,.14,.682],[.034,.045,.02]);ball(head,white,[.28,.14,.682],[.034,.045,.02]);
-const pupilL=ball(head,black,[-.30,.065,.69],[.04,.085,.025]);const pupilR=ball(head,black,[.32,.065,.69],[.04,.085,.025]);
-const legs=[];for(let x of [-.48,.48]){let leg=ball(cat,cream,[x,.28,.12],[.25,.31,.28]);legs.push(leg)}
-const tail=new THREE.Group();tail.position.set(.57,1.42,-.1);cat.add(tail);
-let tailSeg=[];for(let i=0;i<7;i++){let seg=ball(tail,cream,[.06+i*.11,.08+i*.11,0],[.15,.17,.15]);tailSeg.push(seg)}
-const collar=ball(cat,gold,[0,1.55,.54],[.13,.13,.1]);
-let outfit=0;
-function resize(){let w=$('stage').clientWidth,h=$('stage').clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe($('stage'));resize();
-let targetRot=0,drag=false,lastX=0,scale=1,clock=new THREE.Clock(),tapRay=new THREE.Raycaster(),pointer=new THREE.Vector2(),playUntil=0,blinkAt=4,blink=0;
 const canvas=$('stage');
-canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;canvas.setPointerCapture(e.pointerId)});
-canvas.addEventListener('pointermove',e=>{if(drag){targetRot+=(e.clientX-lastX)*.012;lastX=e.clientX}});
-canvas.addEventListener('pointerup',e=>{if(drag){let dx=Math.abs(e.clientX-lastX);drag=false;if(dx<5){pointer.x=(e.clientX/canvas.clientWidth)*2-1;pointer.y=-(e.clientY/canvas.clientHeight)*2+1;tapRay.setFromCamera(pointer,camera);if(tapRay.intersectObject(cat,true).length){stats.happy=Math.min(100,stats.happy+2);speak('呼噜呼噜～再摸摸我嘛！');toast('团子蹭了蹭你的手');save();cat.position.y=.15;setTimeout(()=>cat.position.y=0,260)}}}});
-$('viewBtn').onclick=()=>{targetRot+=Math.PI/2;toast('已旋转视角')};
-function animate(){requestAnimationFrame(animate);let t=clock.getElapsedTime();cat.rotation.y+=(targetRot-cat.rotation.y)*.08;cat.position.y=Math.sin(t*2.1)*.035;body.scale.y= .9+Math.sin(t*2.4)*.012;head.rotation.z=Math.sin(t*.8)*.025;tail.rotation.x=Math.sin(t*2.5)*.22;tail.rotation.z=Math.sin(t*1.8)*.28;legs[0].position.z=.12+Math.sin(t*2)*.018;legs[1].position.z=.12-Math.sin(t*2)*.018;
-if(t>blinkAt){blink=.18;blinkAt=t+3.2+Math.random()*3}if(blink>0){let s=Math.max(.08,1-blink*5);eyeL.scale.y=.15*s;eyeR.scale.y=.15*s;blink-=.035}else{eyeL.scale.y=.15;eyeR.scale.y=.15}
-if(t<playUntil){cat.position.x=Math.sin(t*13)*.22;cat.rotation.z=Math.sin(t*13)*.035}else{cat.position.x*=.9;cat.rotation.z*=.9}
-renderer.render(scene,camera)}animate();
+const scene=new THREE.Scene();scene.background=null;
+const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,1.9,7.5);camera.lookAt(0,1.55,0);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+scene.add(new THREE.HemisphereLight(0xfff4e9,0x9f7c75,2.1));
+const key=new THREE.DirectionalLight(0xffead8,2.5);key.position.set(-3,7,5);key.castShadow=true;scene.add(key);
+const fill=new THREE.PointLight(0xffc6d0,.9,12);fill.position.set(3,3,2);scene.add(fill);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(5,64),new THREE.MeshStandardMaterial({color:'#eadfd5',roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.02;floor.receiveShadow=true;scene.add(floor);
+const platform=new THREE.Mesh(new THREE.CylinderGeometry(2.15,2.25,.12,64),new THREE.MeshStandardMaterial({color:'#f6eee7',roughness:.95}));platform.position.y=.015;platform.receiveShadow=true;scene.add(platform);
+const catGroup=new THREE.Group();scene.add(catGroup);
+const texLoader=new THREE.TextureLoader();
+let catPlane, catReady=false;
+texLoader.load('./assets/ragdoll-cat.png',texture=>{
+ texture.colorSpace=THREE.SRGBColorSpace;
+ const ratio=texture.image.width/texture.image.height;
+ const height=4.15,width=height*ratio;
+ const material=new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.015,side:THREE.DoubleSide,depthWrite:false});
+ catPlane=new THREE.Mesh(new THREE.PlaneGeometry(width,height),material);
+ catPlane.position.set(0,2.05,0.15);catPlane.castShadow=false;catGroup.add(catPlane);catReady=true;
+ $('speech').textContent='喵～我来啦！摸摸我的小脑袋吧';
+},undefined,()=>{speak('猫咪图片暂时没加载出来，请检查网络后刷新');toast('布偶猫图片加载失败')});
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(1.15,48),new THREE.MeshBasicMaterial({color:0x806e66,transparent:true,opacity:.15}));shadow.rotation.x=-Math.PI/2;shadow.position.set(.1,.045,0);shadow.scale.set(1.3,.42,1);scene.add(shadow);
+function resize(){let w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(canvas);resize();
+let targetRot=0,drag=false,lastX=0,startX=0,startY=0,scale=1,clock=new THREE.Clock(),playUntil=0,actionUntil=0,zoomStart=0;
+canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;startX=e.clientX;startY=e.clientY;canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(drag){targetRot=Math.max(-.34,Math.min(.34,targetRot+(e.clientX-lastX)*.004));lastX=e.clientX}});
+canvas.addEventListener('pointerup',e=>{if(!drag)return;let moved=Math.hypot(e.clientX-startX,e.clientY-startY);drag=false;if(moved<8){stats.happy=Math.min(100,stats.happy+2);stats.bond+=1;speak('呼噜呼噜～我最喜欢你啦！');toast('布偶猫蹭了蹭你的手');actionUntil=clock.getElapsedTime()+.8;save()}});
+$('viewBtn').onclick=()=>{targetRot=targetRot>.1?-.28:.28;toast('已调整观察角度')};
+let zoom=1;
+canvas.addEventListener('wheel',e=>{zoom=Math.max(.82,Math.min(1.18,zoom-e.deltaY*.001));camera.position.z=7.5/zoom;},{passive:true});
+function animate(){requestAnimationFrame(animate);let t=clock.getElapsedTime();catGroup.rotation.y+=(targetRot-catGroup.rotation.y)*.055;catGroup.position.y=Math.sin(t*1.7)*.025;if(catPlane){let breath=1+Math.sin(t*2.1)*.004;catPlane.scale.set(breath,1+Math.sin(t*2.1)*.006,1);catPlane.rotation.z=Math.sin(t*.65)*.008;if(t<playUntil){catGroup.position.x=Math.sin(t*10)*.09;catGroup.rotation.z=Math.sin(t*10)*.025}else{catGroup.position.x*=.92;catGroup.rotation.z*=.92}if(t<actionUntil)catGroup.position.y+=.05*Math.sin((actionUntil-t)*Math.PI*2)}renderer.render(scene,camera)}
+animate();
 function addXP(n){stats.xp+=n;while(stats.xp>=stats.level*20){stats.xp-=stats.level*20;stats.level++;stats.coins+=20;toast('升级啦！获得 20 金币 🎉')}}
-function action(a){if(a==='feed'){stats.hunger=Math.min(100,stats.hunger+28);stats.coins=Math.max(0,stats.coins-3);stats.tasks.feed=true;speak('喵呜！鱼鱼真好吃～');toast('饱腹增加，花费 3 金币')}
-if(a==='play'){if(stats.energy<12){toast('团子太累啦，先休息一下');return}stats.happy=Math.min(100,stats.happy+18);stats.energy-=12;stats.tasks.play=true;playUntil=clock.getElapsedTime()+3;speak('抓到啦！再来一次！');toast('团子开心地追着玩具跑！')}
-if(a==='bath'){stats.happy=Math.max(0,stats.happy-3);stats.bond+=2;speak('洗香香啦～');toast('清洁完成，亲密度 +2')}
-if(a==='pet'){stats.happy=Math.min(100,stats.happy+8);stats.bond+=3;stats.tasks.pet=true;speak('呼噜呼噜～最喜欢你啦！');toast('亲密度 +3')}
-if(a==='sleep'){stats.energy=Math.min(100,stats.energy+35);speak('晚安喵～我睡一会儿');toast('精力恢复 +35')}
-if(a==='game'){stats.coins+=12;stats.xp+=6;stats.happy=Math.min(100,stats.happy+5);speak('接住鱼鱼啦！你好厉害！');toast('挑战成功：+12 金币、+6 XP')}
-if(a!=='sleep')addXP(a==='game'?0:2);save()}
+function action(a){
+ if(a==='feed'){if(stats.coins<3){toast('金币不足，先玩小游戏赚金币');return}stats.hunger=Math.min(100,stats.hunger+28);stats.coins-=3;stats.tasks.feed=true;speak('喵呜！鱼鱼真好吃～');toast('饱腹增加，花费 3 金币')}
+ if(a==='play'){if(stats.energy<12){toast('我有点累啦，先休息一下');return}stats.happy=Math.min(100,stats.happy+18);stats.energy-=12;stats.tasks.play=true;playUntil=clock.getElapsedTime()+3;speak('追到啦！再陪我玩一会儿～');toast('布偶猫开心地追着玩具跑！')}
+ if(a==='bath'){stats.happy=Math.max(0,stats.happy-3);stats.bond+=2;speak('洗香香啦～现在毛茸茸的');toast('清洁完成，亲密度 +2')}
+ if(a==='pet'){stats.happy=Math.min(100,stats.happy+8);stats.bond+=3;stats.tasks.pet=true;actionUntil=clock.getElapsedTime()+1;speak('呼噜呼噜～最喜欢你啦！');toast('亲密度 +3')}
+ if(a==='sleep'){stats.energy=Math.min(100,stats.energy+35);speak('晚安喵～我睡一会儿');toast('精力恢复 +35')}
+ if(a==='game'){stats.coins+=12;stats.xp+=6;stats.happy=Math.min(100,stats.happy+5);speak('接住鱼鱼啦！你好厉害！');toast('挑战成功：+12 金币、+6 XP')}
+ if(a!=='sleep')addXP(a==='game'?0:2);save()
+}
 document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>action(b.dataset.action));
-const choices={outfits:{title:'给团子换装',items:[['🎀','粉色蝴蝶结',0],['👑','小皇冠',1],['🧣','暖暖围巾',2],['🌼','花朵发夹',3]],},rooms:{title:'选择小窝场景',items:[['🌸','樱花房间',0],['🌙','星空卧室',1],['🌿','阳光花园',2]]},toys:{title:'选择玩具',items:[['🧶','毛线球',0],['🪶','羽毛棒',1],['🐟','鱼鱼抱枕',2]]},collection:{title:'团子成长图鉴',items:[['🐱','奶油猫咪',0],['💗','亲密伙伴',1],['⭐','成长新星',2]]}};
-document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{let c=choices[b.dataset.open];$('modalTitle').textContent=c.title;$('modalGrid').innerHTML=c.items.map((it,i)=>`<button class="choice" data-choice="${i}"><span>${it[0]}</span>${it[1]}</button>`).join('');$('modal').classList.add('open');document.querySelectorAll('[data-choice]').forEach(el=>el.onclick=()=>{let i=+el.dataset.choice;if(b.dataset.open==='outfits'){outfit=i;collar.material.color.set(['#d6a73f','#e9bd4f','#bd7d72','#e9a5a5'][i]);head.position.y=2.05+(i===1?.05:0);toast('装扮已更换！')}else if(b.dataset.open==='rooms'){scene.background=new THREE.Color(['#ffe8dc','#d9dafa','#d8ead8'][i]);floor.material.color.set(['#ead8c9','#c7c6dd','#c4d8c3'][i]);platform.material.color.set(['#f4e8dc','#e5e1f2','#e4f0df'][i]);toast('小窝场景已切换！')}else{toast('已选择：'+c.items[i][1])}$('modal').classList.remove('open');save()})});
+const choices={outfits:{title:'给布偶猫换装',items:[['🎀','粉色蝴蝶结'],['👑','小皇冠'],['🧣','暖暖围巾'],['🌼','花朵发夹']]},rooms:{title:'选择小窝场景',items:[['🌸','樱花房间'],['🌙','星空卧室'],['🌿','阳光花园']]},toys:{title:'选择玩具',items:[['🧶','毛线球'],['🪶','羽毛棒'],['🐟','鱼鱼抱枕']]},collection:{title:'布偶猫成长图鉴',items:[['🐱','小布偶'],['💗','亲密伙伴'],['⭐','成长新星']]}};
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{let c=choices[b.dataset.open];$('modalTitle').textContent=c.title;$('modalGrid').innerHTML=c.items.map((it,i)=>`<button class="choice" data-choice="${i}"><span>${it[0]}</span>${it[1]}</button>`).join('');$('modal').classList.add('open');document.querySelectorAll('[data-choice]').forEach(el=>el.onclick=()=>{let i=+el.dataset.choice;if(b.dataset.open==='rooms'){const colors=['#ffe8dc','#d9dafa','#d8ead8'];scene.background=new THREE.Color(colors[i]);floor.material.color.set(['#ead8c9','#c7c6dd','#c4d8c3'][i]);platform.material.color.set(['#f4e8dc','#e5e1f2','#e4f0df'][i]);stats.room=i;toast('小窝场景已切换！')}else{stats[b.dataset.open]=i;toast('已选择：'+c.items[i][1])}$('modal').classList.remove('open');save()})});
 $('close').onclick=()=>$('modal').classList.remove('open');$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.remove('open')};
-$('petName').onclick=()=>{let n=prompt('给小猫取个名字', '团子');if(n){$('petName').textContent=n+' ✎';speak('喵～我叫'+n+'啦！')}};
+$('petName').onclick=()=>{let n=prompt('给小猫取个名字','团子');if(n){$('petName').textContent=n+' ✎';speak('喵～我叫'+n+'啦！')}};
 setInterval(()=>{stats.hunger=Math.max(0,stats.hunger-1);stats.energy=Math.max(0,stats.energy-1);save()},60000);
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 </script>
 </body></html>

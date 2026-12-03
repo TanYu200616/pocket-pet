@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
 
 // Pocket Pet 3D: procedural low-poly plush kitten, animated entirely in WebGL.
 const $=id=>document.getElementById(id), clamp=n=>Math.max(0,Math.min(100,n));
@@ -38,13 +39,36 @@ const tailPivot=new THREE.Group();tailPivot.position.set(.65,.95,-.25);bodyRig.a
 // toe details
 for(const p of paws)for(const dx of [-.09,.09])ball(p,lightFur,[dx,-.04,.28],[.055,.035,.035],12);
 cat.position.y=.08;
+// Load a real, rigged CC0 cat model with baked animation clips. The procedural
+// kitten remains as a graceful fallback if the network/model host is unavailable.
+let gltfMixer=null,gltfActions={},lastGltfMode='',gltfClock=new THREE.Clock(),gltfReady=false;
+const modelUrl='https://raw.githubusercontent.com/Vuena/free-low-poly-animals-cc0/main/GLB/animal_cat.glb';
+function playModelAction(mode){
+ if(!gltfMixer||!gltfReady)return;
+ const map={idle:'idle',eat:'eat',feed:'eat',play:'run',chase:'run',bath:'call',pet:'idle_alt',purr:'idle_alt',sleep:'sleep',game:'attack'};
+ const clipName=map[mode]||'idle';let next=gltfActions[clipName]||gltfActions.idle;if(!next)return;
+ if(activeGltfAction===next)return;
+ const once=['eat','jump','attack','call','hit','death','assist'].includes(clipName);
+ next.reset();next.enabled=true;next.setEffectiveTimeScale(1);next.setEffectiveWeight(1);
+ next.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat,once?1:Infinity);next.clampWhenFinished=once;
+ if(activeGltfAction)activeGltfAction.crossFadeTo(next,.22,true);next.play();activeGltfAction=next;
+}
+new GLTFLoader().load(modelUrl,(gltf)=>{
+ const model=gltf.scene;model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.42,o.material.roughness??.7);}}});
+ const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+ const scale=2.5/Math.max(size.y,.001);model.scale.setScalar(scale);model.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
+ cat.add(model);bodyRig.visible=false;gltfMixer=new THREE.AnimationMixer(model);
+ for(const clip of gltf.animations)gltfActions[clip.name.toLowerCase()]=gltfMixer.clipAction(clip);
+ gltfReady=true;lastGltfMode='';$('loading').remove();playModelAction('idle');toast('真实 3D 猫咪已加载 🐾');
+ },undefined,(err)=>{console.warn('3D model unavailable; using built-in kitten.',err);$('loading').textContent='已启用内置小猫模式';setTimeout(()=>$('loading')?.remove(),1300);});
+let activeGltfAction=null;
 let targetRot=0,drag=false,lastX=0,lastY=0,pointerMoved=false,zoom=8.8;const pointers=new Map();let pinchStart=0,pinchZoom=zoom;let actionMode='idle',modeUntil=0,blinkAt=performance.now()+1800,blinkEnd=0,gameTarget=null,score=0;
 function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(wrap);resize();
 function projectPointer(e){const r=renderer.domElement.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*2-1,y:-((e.clientY-r.top)/r.height*2-1)}}
 const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();function hitCat(e){const p=projectPointer(e);mouse.set(p.x,p.y);raycaster.setFromCamera(mouse,camera);return raycaster.intersectObject(cat,true).length>0}
 renderer.domElement.addEventListener('pointerdown',e=>{pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});drag=true;pointerMoved=false;lastX=e.clientX;lastY=e.clientY;if(pointers.size===2){const a=[...pointers.values()];pinchStart=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);pinchZoom=zoom}renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2){const a=[...pointers.values()];const dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);zoom=THREE.MathUtils.clamp(pinchZoom-(dist-pinchStart)*.012,6,11);camera.position.setLength(zoom);pointerMoved=true;return}if(!drag)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;if(Math.abs(dx)+Math.abs(dy)>3)pointerMoved=true;targetRot+=dx*.009;camera.position.y=THREE.MathUtils.clamp(camera.position.y-dy*.006,1.5,3.5);lastX=e.clientX;lastY=e.clientY});renderer.domElement.addEventListener('pointerup',e=>{if(drag&&pointers.size===1&&!pointerMoved&&hitCat(e)){if(gameTarget){score++;say('命中！当前 '+score+' 分');}else petCat()}pointers.delete(e.pointerId);drag=pointers.size>0});renderer.domElement.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);drag=pointers.size>0});renderer.domElement.addEventListener('wheel',e=>{zoom=THREE.MathUtils.clamp(zoom+e.deltaY*.008,6,11);camera.position.setLength(zoom)},{passive:true});
 $('cameraBtn').onclick=()=>{targetRot=0;camera.position.set(0,2.5,8.8);camera.lookAt(0,1.35,0);zoom=8.8;toast('视角已重置')};
-function anim(mode,duration=1800){actionMode=mode;modeUntil=performance.now()+duration;}
+function anim(mode,duration=1800){actionMode=mode;modeUntil=performance.now()+duration;if(gltfReady){lastGltfMode='';playModelAction(mode)}}
 function gain(x){s.xp+=x;if(Math.floor((s.xp-x)/20)<Math.floor(s.xp/20)){s.coins+=10;toast('升级啦！奖励 10 金币 🪙')}}
 function task(k){if(['feed','play','pet'].includes(k)&&!s.tasks[k]){s.tasks[k]=true;if(Object.values(s.tasks).every(Boolean)){s.coins+=25;toast('每日任务全部完成！+25 金币 🎁')}}}
 function act(a){if(a==='feed'){s.hunger=clamp(s.hunger+26);s.happy=clamp(s.happy+5);s.bond++;gain(2);task('feed');anim('eat');say('咔嚓咔嚓！今天的鱼鱼真香～');toast('饱腹感增加 🐟')}
@@ -58,11 +82,11 @@ document.querySelectorAll('[data-do]').forEach(b=>b.addEventListener('click',()=
 function startGame(){if(s.coins<0)return;score=0;say('小游戏开始！点中飞来的星星，赚取金币！');anim('game',6000);toast('接下来 6 秒，点猫咪得分！');gameTarget=true;setTimeout(()=>{if(gameTarget){gameTarget=false;const reward=Math.min(20,score*2);s.coins+=reward;s.happy=clamp(s.happy+Math.min(10,score));gain(Math.max(1,score));say('游戏结束！你获得 '+reward+' 金币～');toast('得分 '+score+'，获得 '+reward+' 金币 🪙');render()}},6000)}
 function spawnToy(){const toy=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),new THREE.MeshStandardMaterial({color:0xffd45e,emissive:0x8b5311,emissiveIntensity:.4}));toy.position.set(-1.8,1.2,.8);scene.add(toy);toy.userData.start=performance.now();toy.userData.toy=true;}
 function spawnBubbles(){for(let i=0;i<8;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.06+Math.random()*.08,12,10),new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.6,roughness:.1,metalness:.05}));b.position.set((Math.random()-.5)*2,Math.random()*1.8+.3,.6);b.userData.start=performance.now();b.userData.bubble=true;scene.add(b)}}
-function animate(now){requestAnimationFrame(animate);const t=now*.001;const active=now<modeUntil? actionMode:'idle';cat.rotation.y+=(targetRot-cat.rotation.y)*.08;const bob=Math.sin(t*2.2)*.035;bodyRig.position.y=bob;bodyRig.rotation.z=active==='sleep' ? .12 : active==='purr' ? Math.sin(t*17)*.025 : active==='chase' ? Math.sin(t*15)*.12 : active==='bath' ? Math.sin(t*10)*.04 : 0;head.rotation.z=active==='sleep'?.08:Math.sin(t*1.1)*.025;head.rotation.x=active==='chase'?Math.sin(t*11)*.07:0;ears.forEach((e,i)=>e.rotation.z=(i===0?-.25:.25)+Math.sin(t*2+i)*.025);paws.forEach((p,i)=>{p.position.y=.27+(active==='chase'?Math.max(0,Math.sin(t*13+i))* .17:0)});
+function animate(now){requestAnimationFrame(animate);const delta=Math.min(gltfClock.getDelta(),.05);if(gltfMixer)gltfMixer.update(delta);const t=now*.001;const active=now<modeUntil? actionMode:'idle';if(gltfReady&&active!==lastGltfMode){lastGltfMode=active;playModelAction(active)}cat.rotation.y+=(targetRot-cat.rotation.y)*.08;const bob=Math.sin(t*2.2)*.035;bodyRig.position.y=bob;bodyRig.rotation.z=active==='sleep' ? .12 : active==='purr' ? Math.sin(t*17)*.025 : active==='chase' ? Math.sin(t*15)*.12 : active==='bath' ? Math.sin(t*10)*.04 : 0;head.rotation.z=active==='sleep'?.08:Math.sin(t*1.1)*.025;head.rotation.x=active==='chase'?Math.sin(t*11)*.07:0;ears.forEach((e,i)=>e.rotation.z=(i===0?-.25:.25)+Math.sin(t*2+i)*.025);paws.forEach((p,i)=>{p.position.y=.27+(active==='chase'?Math.max(0,Math.sin(t*13+i))* .17:0)});
 if(now>blinkAt){blinkEnd=now+150;blinkAt=now+2200+Math.random()*2600}const blink=now<blinkEnd;eyes.forEach(e=>e.scale.y=blink ? 0.08 : 1);if(active==='eat'){head.rotation.x=Math.sin(t*18)*.08}if(active==='sleep'){eyes.forEach(e=>e.scale.y=.08)}else if(!blink)eyes.forEach(e=>e.scale.y=1);
 tailPivot.rotation.z=Math.sin(t*2.1)*.18;shadow.scale.set(1.15-bob*.5,.62-bob*.2,1);
 scene.children.slice().forEach(o=>{if(o.userData.toy){const age=(now-o.userData.start)/1000;o.position.x=-1.8+age*1.1;o.position.y=1.15+Math.abs(Math.sin(age*7))*.6;if(age>3){scene.remove(o);o.geometry.dispose();o.material.dispose()}}if(o.userData.bubble){const age=(now-o.userData.start)/1000;o.position.y+=.008;o.material.opacity=Math.max(0,.65-age/2);if(age>2){scene.remove(o);o.geometry.dispose();o.material.dispose()}}});
 renderer.render(scene,camera)}requestAnimationFrame(animate);
-render();$('loading').remove();
+render();
 // Gentle offline decay, capped to avoid punishing occasional visits.
 const now=Date.now(),last=+(localStorage.getItem('pp3-last')||now),hours=Math.min(12,Math.floor((now-last)/3600000));if(hours){s.hunger=clamp(s.hunger-hours*2);s.happy=clamp(s.happy-hours);s.energy=clamp(s.energy-hours);render()}localStorage.setItem('pp3-last',now);
